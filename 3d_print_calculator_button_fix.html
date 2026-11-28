@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор 3D-печати</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#101827;color:#f4f7fc;font:16px Arial,sans-serif}
+main{max-width:640px;margin:auto}h1{text-align:center;color:#72c7ff;font-size:24px}
+.card{background:#1b2a40;border:1px solid #3a506d;border-radius:14px;padding:16px;margin:14px 0}
+h2{font-size:18px;margin:0 0 12px}label{display:block;color:#c5d2e3;font-size:14px;margin:11px 0 5px}
+input[type=number]{width:100%;padding:12px;border:1px solid #526985;border-radius:9px;background:#0e1929;color:white;font-size:17px}
+input:focus{outline:2px solid #65baff}.check{display:flex;align-items:center;gap:10px}.check input{width:20px;height:20px}.check label{margin:0}
+button{width:100%;padding:16px;margin-top:12px;border:0;border-radius:10px;background:#1688d2;color:white;font-size:17px;font-weight:bold}
+.secondary{background:#40516a}.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #34465d}.line span{color:#c4d1e2}
+.total{background:#102e47;border:1px solid #287bb5;border-radius:12px;padding:16px;margin-top:14px}.sum{font-size:30px;font-weight:bold;color:#75caff}
+.small{font-size:12px;color:#9eb0c8}.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>КАЛЬКУЛЯТОР 3D-ПЕЧАТИ</h1>
+<p class="small" style="text-align:center">Заполни поля и нажми кнопку расчёта</p>
+
+<div class="card">
+<h2>1. Материал</h2>
+<label for="plasticPrice">Цена пластика за 1 кг (₽)</label><input id="plasticPrice" type="number" min="0" step="any" value="1500">
+<label for="mainWeight">Вес основной детали (г)</label><input id="mainWeight" type="number" min="0" step="any" value="100">
+<label for="testWeight">Вес пробных отпечатков (г)</label><input id="testWeight" type="number" min="0" step="any" value="10">
+</div>
+
+<div class="card">
+<h2>2. Время печати и работа принтера</h2>
+<label for="hourRate">Стоимость работы принтера за час (₽)</label><input id="hourRate" type="number" min="0" step="any" value="20">
+<label for="mainMinutes">Основная печать (минуты)</label><input id="mainMinutes" type="number" min="0" step="any" value="300">
+<label for="testMinutes">Пробные отпечатки (минуты)</label><input id="testMinutes" type="number" min="0" step="any" value="60">
+</div>
+
+<div class="card">
+<h2>3. Электричество</h2>
+<label for="power">Мощность принтера (кВт)</label><input id="power" type="number" min="0" step="any" value="0.2">
+<label for="electricPrice">Цена электричества (₽ за кВт·ч)</label><input id="electricPrice" type="number" min="0" step="any" value="7">
+</div>
+
+<div class="card">
+<h2>4. Сложность и расходы</h2>
+<label for="complexity">Наценка за сложность (%)</label><input id="complexity" type="number" min="0" step="any" value="10">
+<label for="extra">Дополнительные расходы (₽)</label><input id="extra" type="number" min="0" step="any" value="0">
+</div>
+
+<div class="card">
+<h2>5. 3D-моделирование</h2>
+<div class="check"><input id="includeModel" type="checkbox" onchange="toggleModel()"><label for="includeModel">Добавить моделирование</label></div>
+<div id="modelFields" class="hide">
+<label for="modelPrice">Стоимость моделирования (минимум 500 ₽)</label><input id="modelPrice" type="number" min="500" step="any" value="500">
+</div>
+</div>
+
+<div class="card">
+<h2>Результат</h2>
+<div class="line"><span>Основной пластик</span><b id="rMain">—</b></div>
+<div class="line"><span>Пробный пластик</span><b id="rTest">—</b></div>
+<div class="line"><span>Работа принтера</span><b id="rWork">—</b></div>
+<div class="line"><span>Электричество</span><b id="rPower">—</b></div>
+<div class="line"><span>Сложность</span><b id="rComplex">—</b></div>
+<div class="line"><span>Дополнительные расходы</span><b id="rExtra">—</b></div>
+<div class="line"><span>Моделирование</span><b id="rModel">—</b></div>
+<div class="total"><div class="small">ИТОГОВАЯ СТОИМОСТЬ</div><div class="sum" id="rTotal">—</div></div>
+<p class="small" id="status">Нажми «ПОСЧИТАТЬ» для расчёта.</p>
+<button type="button" onclick="calculate()">ПОСЧИТАТЬ СТОИМОСТЬ</button>
+<button type="button" class="secondary" onclick="resetCalc()">СБРОСИТЬ</button>
+</div>
+</main>
+
+<script>
+function num(id){
+  var el=document.getElementById(id);
+  var v=Number(String(el.value).replace(",","."));
+  return isFinite(v)&&v>0?v:0;
+}
+function fmt(v){
+  return new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2}).format(v)+" ₽";
+}
+function out(id,v){document.getElementById(id).textContent=fmt(v);}
+function toggleModel(){
+  document.getElementById("modelFields").classList.toggle("hide",!document.getElementById("includeModel").checked);
+}
+function calculate(){
+  var price=num("plasticPrice");
+  var mainMat=num("mainWeight")*price/1000;
+  var testMat=num("testWeight")*price/1000;
+  var minutes=num("mainMinutes")+num("testMinutes");
+  var hours=minutes/60;
+  var work=hours*num("hourRate");
+  var powerCost=hours*num("power")*num("electricPrice");
+  var extra=num("extra");
+  var before=mainMat+testMat+work+powerCost+extra;
+  var complexityCost=before*num("complexity")/100;
+  var model=0;
+  if(document.getElementById("includeModel").checked){
+    var modelInput=document.getElementById("modelPrice");
+    if(num("modelPrice")<500) modelInput.value=500;
+    model=Math.max(500,num("modelPrice"));
+  }
+  var total=before+complexityCost+model;
+  out("rMain",mainMat);out("rTest",testMat);out("rWork",work);
+  out("rPower",powerCost);out("rComplex",complexityCost);
+  out("rExtra",extra);out("rModel",model);out("rTotal",total);
+  document.getElementById("status").textContent="Готово. Учтено время печати: "+minutes+" минут ("+hours.toFixed(2)+" ч).";
+}
+function resetCalc(){
+  var defaults={plasticPrice:1500,mainWeight:100,testWeight:10,hourRate:20,mainMinutes:300,testMinutes:60,power:0.2,electricPrice:7,complexity:10,extra:0,modelPrice:500};
+  Object.keys(defaults).forEach(function(id){document.getElementById(id).value=defaults[id];});
+  document.getElementById("includeModel").checked=false;
+  toggleModel();
+  ["rMain","rTest","rWork","rPower","rComplex","rExtra","rModel","rTotal"].forEach(function(id){document.getElementById(id).textContent="—";});
+  document.getElementById("status").textContent="Поля сброшены. Нажми «ПОСЧИТАТЬ».";
+}
+</script>
+</body>
+</html>
