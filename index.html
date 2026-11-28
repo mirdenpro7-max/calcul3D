@@ -1,209 +1,121 @@
 ﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Print Calculator | Business Edition</title>
-    <style>
-        :root {
-            --bg-color: #f4f7f6;
-            --card-bg: #ffffff;
-            --primary: #2c3e50;
-            --accent: #27ae60;
-            --text: #333333;
-            --border: #e0e0e0;
-        }
-        body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-        .container {
-            width: 100%;
-            max-width: 900px;
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
-        h1 {
-            color: var(--primary);
-            border-bottom: 2px solid var(--accent);
-            padding-bottom: 10px;
-            margin-top: 0;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        .input-group {
-            display: flex;
-            flex-direction: column;
-        }
-        label {
-            font-size: 0.9em;
-            color: #666;
-            margin-bottom: 5px;
-            font-weight: 600;
-        }
-        input, select {
-            padding: 10px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            font-size: 1em;
-            transition: border-color 0.3s;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-        .main-input {
-            border: 2px solid var(--accent);
-            background-color: #f9fdf9;
-            font-weight: 600;
-        }
-        
-        .results {
-            margin-top: 30px;
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 6px;
-            border-left: 5px solid var(--accent);
-        }
-        .result-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #eee;
-        }
-        .result-row.total {
-            font-size: 1.4em;
-            font-weight: bold;
-            color: var(--primary);
-            border-top: 2px solid var(--primary);
-            border-bottom: none;
-            margin-top: 10px;
-            padding-top: 15px;
-        }
-        
-        @media (max-width: 600px) {
-            .grid { grid-template-columns: 1fr; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор 3D-печати</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#101827;color:#f4f7fc;font:16px Arial,sans-serif}
+main{max-width:640px;margin:auto}h1{text-align:center;color:#72c7ff;font-size:24px}
+.card{background:#1b2a40;border:1px solid #3a506d;border-radius:14px;padding:16px;margin:14px 0}
+h2{font-size:18px;margin:0 0 12px}label{display:block;color:#c5d2e3;font-size:14px;margin:11px 0 5px}
+input[type=number]{width:100%;padding:12px;border:1px solid #526985;border-radius:9px;background:#0e1929;color:white;font-size:17px}
+input:focus{outline:2px solid #65baff}.check{display:flex;align-items:center;gap:10px}.check input{width:20px;height:20px}.check label{margin:0}
+button{width:100%;padding:16px;margin-top:12px;border:0;border-radius:10px;background:#1688d2;color:white;font-size:17px;font-weight:bold}
+.secondary{background:#40516a}.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #34465d}.line span{color:#c4d1e2}
+.total{background:#102e47;border:1px solid #287bb5;border-radius:12px;padding:16px;margin-top:14px}.sum{font-size:30px;font-weight:bold;color:#75caff}
+.small{font-size:12px;color:#9eb0c8}.hide{display:none}
+</style>
 </head>
 <body>
+<main>
+<h1>КАЛЬКУЛЯТОР 3D-ПЕЧАТИ</h1>
+<p class="small" style="text-align:center">Заполни поля и нажми кнопку расчёта</p>
 
-<div class="container">
-    <h1>Калькулятор себестоимости 3D-печати</h1>
-    
-    <div class="grid">
-        <div class="input-group">
-            <label>Время печати (минут)</label>
-            <input type="number" id="printTime" value="120" step="1" class="main-input" oninput="calculatePrice()">
-        </div>
-        <div class="input-group">
-            <label>Расход пластика (грамм)</label>
-            <input type="number" id="plasticWeight" value="150" step="1" class="main-input" oninput="calculatePrice()">
-        </div>
-
-        <div class="input-group">
-            <label>Цена пластика (руб/кг)</label>
-            <input type="number" id="plasticPrice" value="1500" step="10" oninput="calculatePrice()">
-        </div>
-        <div class="input-group">
-            <label>Тариф э/э (руб/кВт*ч)</label>
-            <input type="number" id="elecPrice" value="6" step="0.1" oninput="calculatePrice()">
-        </div>
-        <div class="input-group">
-            <label>Мощность принтера (Вт)</label>
-            <input type="number" id="printerPower" value="350" step="10" oninput="calculatePrice()">
-        </div>
-        <div class="input-group">
-            <label>Амортизация (руб/час)</label>
-            <input type="number" id="wearPrice" value="15" step="1" title="Износ оборудования, сопел, валов" oninput="calculatePrice()">
-        </div>
-        
-        <div class="input-group">
-            <label>Сложность модели</label>
-            <select id="complexity" onchange="calculatePrice()">
-                <option value="1.0">Простая (без поддержек, быстрая постобработка)</option>
-                <option value="1.3" selected>Средняя (некоторые поддержки, стандартная постобработка)</option>
-                <option value="1.6">Сложная (много поддержек, длительная постобработка)</option>
-            </select>
-        </div>
-        <div class="input-group">
-            <label>Ваша маржа (%)</label>
-            <input type="number" id="margin" value="30" step="5" oninput="calculatePrice()">
-        </div>
-    </div>
-
-    <div class="results">
-        <h3 style="margin-top:0;">Детализация расчета</h3>
-        <div id="resultsContent"></div>
-    </div>
+<div class="card">
+<h2>1. Материал</h2>
+<label for="plasticPrice">Цена пластика за 1 кг (₽)</label><input id="plasticPrice" type="number" min="0" step="any" value="1500">
+<label for="mainWeight">Вес основной детали (г)</label><input id="mainWeight" type="number" min="0" step="any" value="100">
+<label for="testWeight">Вес пробных отпечатков (г)</label><input id="testWeight" type="number" min="0" step="any" value="10">
 </div>
 
+<div class="card">
+<h2>2. Время печати и работа принтера</h2>
+<label for="hourRate">Стоимость работы принтера за час (₽)</label><input id="hourRate" type="number" min="0" step="any" value="20">
+<label for="mainMinutes">Основная печать (минуты)</label><input id="mainMinutes" type="number" min="0" step="any" value="300">
+<label for="testMinutes">Пробные отпечатки (минуты)</label><input id="testMinutes" type="number" min="0" step="any" value="60">
+</div>
+
+<div class="card">
+<h2>3. Электричество</h2>
+<label for="power">Мощность принтера (кВт)</label><input id="power" type="number" min="0" step="any" value="0.2">
+<label for="electricPrice">Цена электричества (₽ за кВт·ч)</label><input id="electricPrice" type="number" min="0" step="any" value="7">
+</div>
+
+<div class="card">
+<h2>4. Сложность и расходы</h2>
+<label for="complexity">Наценка за сложность (%)</label><input id="complexity" type="number" min="0" step="any" value="10">
+<label for="extra">Дополнительные расходы (₽)</label><input id="extra" type="number" min="0" step="any" value="0">
+</div>
+
+<div class="card">
+<h2>5. 3D-моделирование</h2>
+<div class="check"><input id="includeModel" type="checkbox" onchange="toggleModel()"><label for="includeModel">Добавить моделирование</label></div>
+<div id="modelFields" class="hide">
+<label for="modelPrice">Стоимость моделирования (минимум 500 ₽)</label><input id="modelPrice" type="number" min="500" step="any" value="500">
+</div>
+</div>
+
+<div class="card">
+<h2>Результат</h2>
+<div class="line"><span>Основной пластик</span><b id="rMain">—</b></div>
+<div class="line"><span>Пробный пластик</span><b id="rTest">—</b></div>
+<div class="line"><span>Работа принтера</span><b id="rWork">—</b></div>
+<div class="line"><span>Электричество</span><b id="rPower">—</b></div>
+<div class="line"><span>Сложность</span><b id="rComplex">—</b></div>
+<div class="line"><span>Дополнительные расходы</span><b id="rExtra">—</b></div>
+<div class="line"><span>Моделирование</span><b id="rModel">—</b></div>
+<div class="total"><div class="small">ИТОГОВАЯ СТОИМОСТЬ</div><div class="sum" id="rTotal">—</div></div>
+<p class="small" id="status">Нажми «ПОСЧИТАТЬ» для расчёта.</p>
+<button type="button" onclick="calculate()">ПОСЧИТАТЬ СТОИМОСТЬ</button>
+<button type="button" class="secondary" onclick="resetCalc()">СБРОСИТЬ</button>
+</div>
+</main>
+
 <script>
-    function calculatePrice() {
-        const timeMinutes = parseFloat(document.getElementById('printTime').value) || 0;
-        const weightGrams = parseFloat(document.getElementById('plasticWeight').value) || 0;
-        const plasticPriceKg = parseFloat(document.getElementById('plasticPrice').value) || 0;
-        const elecPriceKwh = parseFloat(document.getElementById('elecPrice').value) || 0;
-        const powerW = parseFloat(document.getElementById('printerPower').value) || 0;
-        const wearPerHour = parseFloat(document.getElementById('wearPrice').value) || 0;
-        const complexity = parseFloat(document.getElementById('complexity').value) || 1.0;
-        const marginPercent = parseFloat(document.getElementById('margin').value) || 0;
-
-        const timeHours = timeMinutes / 60;
-        const weightKg = weightGrams / 1000;
-
-        const costMaterial = weightKg * plasticPriceKg;
-        const costElec = timeHours * (powerW / 1000) * elecPriceKwh;
-        const costWear = timeHours * wearPerHour;
-        
-        const baseCost = (costMaterial + costElec + costWear) * complexity;
-        const finalPrice = baseCost * (1 + marginPercent / 100);
-
-        displayResults({
-            timeMinutes,
-            weightGrams,
-            costMaterial,
-            costElec,
-            costWear,
-            baseCost,
-            finalPrice
-        });
-    }
-
-    function displayResults(data) {
-        const content = document.getElementById('resultsContent');
-        
-        const formatTime = (mins) => {
-            const h = Math.floor(mins / 60);
-            const m = Math.round(mins % 60);
-            return `${h}ч ${m}мин`;
-        };
-
-        content.innerHTML = `
-            <div class="result-row"><span>Время печати:</span> <strong>${formatTime(data.timeMinutes)}</strong></div>
-            <div class="result-row"><span>Расход пластика:</span> <strong>${data.weightGrams.toFixed(1)} г</strong></div>
-            <div class="result-row"><span>Стоимость материала:</span> ${data.costMaterial.toFixed(2)} ₽</div>
-            <div class="result-row"><span>Электроэнергия:</span> ${data.costElec.toFixed(2)} ₽</div>
-            <div class="result-row"><span>Амортизация:</span> ${data.costWear.toFixed(2)} ₽</div>
-            <div class="result-row"><span>Себестоимость (с коэф. сложности):</span> ${data.baseCost.toFixed(2)} ₽</div>
-            <div class="result-row total"><span>ИТОГО К ОПЛАТЕ:</span> <span>${data.finalPrice.toFixed(0)} ₽</span></div>
-        `;
-    }
-
-    // Первичный расчет при загрузке страницы
-    calculatePrice();
+function num(id){
+  var el=document.getElementById(id);
+  var v=Number(String(el.value).replace(",","."));
+  return isFinite(v)&&v>0?v:0;
+}
+function fmt(v){
+  return new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2}).format(v)+" ₽";
+}
+function out(id,v){document.getElementById(id).textContent=fmt(v);}
+function toggleModel(){
+  document.getElementById("modelFields").classList.toggle("hide",!document.getElementById("includeModel").checked);
+}
+function calculate(){
+  var price=num("plasticPrice");
+  var mainMat=num("mainWeight")*price/1000;
+  var testMat=num("testWeight")*price/1000;
+  var minutes=num("mainMinutes")+num("testMinutes");
+  var hours=minutes/60;
+  var work=hours*num("hourRate");
+  var powerCost=hours*num("power")*num("electricPrice");
+  var extra=num("extra");
+  var before=mainMat+testMat+work+powerCost+extra;
+  var complexityCost=before*num("complexity")/100;
+  var model=0;
+  if(document.getElementById("includeModel").checked){
+    var modelInput=document.getElementById("modelPrice");
+    if(num("modelPrice")<500) modelInput.value=500;
+    model=Math.max(500,num("modelPrice"));
+  }
+  var total=before+complexityCost+model;
+  out("rMain",mainMat);out("rTest",testMat);out("rWork",work);
+  out("rPower",powerCost);out("rComplex",complexityCost);
+  out("rExtra",extra);out("rModel",model);out("rTotal",total);
+  document.getElementById("status").textContent="Готово. Учтено время печати: "+minutes+" минут ("+hours.toFixed(2)+" ч).";
+}
+function resetCalc(){
+  var defaults={plasticPrice:1500,mainWeight:100,testWeight:10,hourRate:20,mainMinutes:300,testMinutes:60,power:0.2,electricPrice:7,complexity:10,extra:0,modelPrice:500};
+  Object.keys(defaults).forEach(function(id){document.getElementById(id).value=defaults[id];});
+  document.getElementById("includeModel").checked=false;
+  toggleModel();
+  ["rMain","rTest","rWork","rPower","rComplex","rExtra","rModel","rTotal"].forEach(function(id){document.getElementById(id).textContent="—";});
+  document.getElementById("status").textContent="Поля сброшены. Нажми «ПОСЧИТАТЬ».";
+}
 </script>
-
 </body>
 </html>
